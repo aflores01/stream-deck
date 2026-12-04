@@ -1,504 +1,320 @@
 # Stream Deck Web App
 
-Aplicación de stream deck personalizable operable desde dispositivos móviles/tablets.
+A customizable virtual Stream Deck you can run from any phone, tablet, or desktop browser on your local network.
 
-## 🎯 Características
+![status](https://img.shields.io/badge/status-active-brightgreen)
+![license](https://img.shields.io/badge/license-MIT-blue)
 
-### ✅ Implementadas
-- 🎛️ **Controles multimedia** (play, pause, volumen, siguiente, anterior)
-- ⌨️ **Atajos de teclado** personalizables
-- 🚀 **Lanzador de aplicaciones**
-- 🔧 **Comandos shell** ejecutables
-- 📱 **PWA instalable** para móvil/tablet
-- 🔄 **Tiempo real** con feedback visual
-- 🔍 **Autodescubrimiento** de servidores con mDNS/Bonjour
-- 🎨 **Editor visual de layouts** con drag & drop
-- 📁 **Gestión de perfiles** (crear, cargar, eliminar)
-- 🎬 **Control de OBS Studio** (escenas, fuentes, streaming, recording, mute)
-- 🎙️ **Controles de micrófono** (mute, volumen) en Linux, macOS y Windows
-- ⌨️ **Atajos personalizados** con grabador de teclas y macros por pasos
-- 🎥 **Panel de OBS** para conectar y ver escenas/fuentes en vivo
-- ✏️ **Personalización de controles** (colores, tamaños, posiciones)
-- 🎨 **UI tipo Stream Deck físico** (chasis, teclas con relieve, LEDs, temas)
+## Overview
 
-### 🚧 En Desarrollo
-- 🎭 **Macros de teclado** (secuencias de teclas)
-- 📂 **Múltiples páginas** con navegación
-- 💫 **Animaciones y efectos**
-- 📳 **Feedback háptico** (vibración)
+Stream Deck Web App turns a mobile browser into a hardware-style Stream Deck controller for your computer. It exposes a WebSocket backend that executes system actions and a PWA frontend that looks and feels like a physical deck: chassis, backlit keys, status LEDs, page controls, and themes.
 
-### 📋 Próximas Funcionalidades
-- 🌓 **Tema oscuro/claro**
-- 📤 **Importar/exportar** configuraciones
-- 🔐 **Autenticación** y seguridad
+The client auto-connects to the machine that serves it, so opening `http://<your-pc-ip>:5173` on your phone is enough. No IP typing required.
 
-## 📦 Stack Tecnológico
+## Features
 
-**Frontend (PWA):**
+### Deck & UI
+- Physical Stream Deck look: chassis, bevel, key depth, press glow, status LEDs
+- Fully customizable layouts with drag & drop, resizing, colors, icons and labels
+- Multiple pages with hardware-style navigation dots
+- Dark and light themes
+- Installable PWA (offline shell) for Android and iOS
+- Haptic feedback on key press (where supported)
+
+### Actions
+- **Multimedia**: play/pause, next/previous, output mute, volume up/down/set
+- **Microphone**: mute, volume up/down/set
+- **Keyboard**: shortcut recorder and multi-step macros with delays
+- **OBS Studio**: scene switch / next / previous, source visibility, input mute,
+  input volume, streaming and recording start/stop/toggle, replay buffer,
+  virtual camera, studio mode
+- **Apps**: launch a program by path
+- **System**: run shell commands
+
+### Connectivity
+- Auto-connect to the same host that served the UI (`ws://<host>:3849/ws`)
+- Remembers the last chosen server per device
+- Real LAN discovery: the server browses mDNS and exposes `GET /api/servers`
+- Server picker accessible from the deck toolbar
+- In-app OBS connection panel (host, port, password, live scenes/inputs)
+
+### Cross-platform
+
+| Feature | Linux | macOS | Windows |
+|---|---|---|---|
+| Output volume / mute | `amixer` / `pactl` | `osascript` | Core Audio via PowerShell |
+| Microphone volume / mute | `pactl`, fallback `amixer` | `osascript` | Core Audio via PowerShell |
+| Keyboard shortcuts | `xdotool` (X11) | AppleScript | `SendKeys` via PowerShell |
+| Media keys | `playerctl` / MPRIS | AppleScript | Native media keys |
+| App launcher | ✅ | ✅ | ✅ |
+| Shell commands | ✅ | ✅ | ✅ |
+| OBS Studio | ✅ | ✅ | ✅ |
+
+Windows and macOS support uses built-in PowerShell/AppleScript (no extra installs). Linux needs the packages listed below.
+
+## Tech Stack
+
+**Frontend**
 - React 19 + TypeScript
-- Vite 6
+- Vite 6 + `vite-plugin-pwa`
 - TailwindCSS
-- Zustand (gestión de estado)
-- PWA con Vite Plugin PWA
+- Zustand
+- `@dnd-kit` for drag & drop
 
-**Backend:**
+**Backend**
 - Node.js + TypeScript
-- Fastify 5
-- WebSocket nativo
-- mDNS/Bonjour para descubrimiento
-- Cross-platform (Linux, macOS, Windows)
+- Fastify 5 + native WebSocket
+- `obs-websocket-js`
+- `bonjour-service` (mDNS advertise + browse)
 
-## 🚀 Inicio Rápido
+**Monorepo**
+- npm workspaces + Turborepo
+- Shared protocol/types package
 
-### Requisitos del Sistema
+## Requirements
 
-#### Requisitos Base (todas las plataformas)
-- **Node.js 18+** y npm
-- **Navegador web moderno** (Chrome, Firefox, Safari, Edge)
+- **Node.js 18+** and npm
+- A modern browser (Chrome, Firefox, Safari, Edge, Brave)
 
-#### Requisitos para Linux (funcionalidad completa)
-- **playerctl** - Control multimedia (play, pause, next, previous)
-- **xdotool** - Atajos de teclado y macros
-- **alsa-utils** - Control de volumen (incluye amixer)
-
-#### Requisitos para macOS
-- **osascript** - Control multimedia y volumen (incluido en macOS)
-
-#### Requisitos para Windows
-- Soporte parcial (en desarrollo)
-
-### Instalación
-
-#### 1. Instalar dependencias del sistema (Linux)
+### Linux extra packages
 
 ```bash
-# Opción A: Usar el script automático (recomendado)
-chmod +x install-deps.sh
-./install-deps.sh
-
-# Opción B: Instalación manual
-# Arch Linux / Manjaro
-sudo pacman -S playerctl xdotool alsa-utils
-
-# Ubuntu / Debian
+# Debian / Ubuntu
 sudo apt install playerctl xdotool alsa-utils
+
+# Arch / Manjaro
+sudo pacman -S playerctl xdotool alsa-utils
 
 # Fedora
 sudo dnf install playerctl xdotool alsa-utils
 ```
 
-#### 2. Instalar dependencias del proyecto
+Or use the bundled installer:
 
 ```bash
-# Clonar o entrar al directorio
+chmod +x install-deps.sh
+./install-deps.sh
+```
+
+Notes:
+- `xdotool` requires an X11 session (not pure Wayland).
+- Microphone control uses `pactl` when PipeWire/PulseAudio is available, otherwise `amixer`.
+
+## Quick Start
+
+```bash
+# Clone
+git clone git@github.com:aflores01/stream-deck.git
 cd stream-deck
 
-# Instalar dependencias npm
+# Install dependencies
 npm install
-```
 
-### Desarrollo
-
-```bash
-# Iniciar servidor y cliente (ambos)
+# Start backend + frontend
 npm run dev
-
-# O por separado:
-npm run dev:server   # Backend en http://localhost:3849
-npm run dev:client   # Frontend en http://localhost:5173
 ```
 
-### Uso
+Or run them separately:
 
-1. **Iniciar el servidor** en tu PC:
-   ```bash
-   npm run dev:server
-   ```
-   Verás algo como:
-   ```
-   ===================================
-     Stream Deck Server v0.1.0
-   ===================================
-     Platform: linux-x64
-     Instance: stream-deck-tu-pc
-     Listening on: 0.0.0.0:3849
-   ===================================
-   [Server] Running on http://0.0.0.0:3849
-   [Server] WebSocket endpoint: ws://0.0.0.0:3849/ws
-   [mDNS] Advertising "stream-deck-tu-pc"
-   ```
-
-2. **Abrir el cliente** en tu móvil/tablet:
-   - Abre `http://[IP-DEL-PC]:5173` en el navegador del móvil
-   - La app **se conecta automáticamente** al backend del mismo equipo (`ws://[IP-DEL-PC]:3849/ws`)
-   - La PWA se puede instalar para usar como app nativa
-
-3. **Cambiar de servidor** (opcional):
-   - Toca el icono de servidores (▤) en la barra superior del deck
-   - O usa `http://[IP-DEL-PC]:5173/?browse=1`
-   - El botón **Buscar** descubre otros equipos con Stream Deck en la misma red vía mDNS
-   - También puedes escribir una IP manualmente: `192.168.1.50:3849`
-   - El último servidor elegido se recuerda en el dispositivo
-
-## 🎮 Controles Predeterminados
-
-El perfil por defecto incluye:
-
-- **Play/Pause**: Control de reproducción multimedia
-- **Next/Previous**: Siguiente/anterior pista
-- **Mute**: Silenciar audio del sistema
-- **Volume +/-**: Subir/bajar volumen
-- **Volume Slider**: Control deslizante de volumen
-- **Screenshot**: Captura de pantalla (tecla Print)
-
-## 🔧 Configuración
-
-### Variables de Entorno
-
-**Servidor:**
 ```bash
-PORT=3849                    # Puerto del servidor
-HOST=0.0.0.0                 # Host de escucha
-INSTANCE_NAME=stream-deck    # Nombre de la instancia
-INSTANCE_ID=auto             # ID único (auto-generado)
-DATA_DIR=./data              # Directorio de datos
+npm run dev:server   # http://0.0.0.0:3849
+npm run dev:client   # http://0.0.0.0:5173
 ```
 
-**Cliente:**
-```bash
-VITE_SERVER_URL=ws://localhost:3849/ws  # URL del servidor
+### Connect from a phone or tablet
+
+1. Keep the phone and PC on the same Wi-Fi network.
+2. Open `http://<PC-IP>:5173` (for example `http://192.168.1.72:5173`).
+3. The deck connects automatically to `ws://<PC-IP>:3849/ws`.
+4. Optional: install the PWA from the browser menu ("Add to Home Screen").
+
+To choose a different server:
+- Tap the **servers** icon in the deck toolbar, or open `?browse=1`.
+- The **Scan** button discovers other Stream Deck servers on the LAN via mDNS.
+- You can also enter `host:port` manually.
+
+Direct deep link:
+
+```
+http://<PC-IP>:5173/?server=ws://<PC-IP>:3849/ws
 ```
 
-### Perfiles y Layouts
+## Default Profiles
 
-Los perfiles se guardan en `packages/server/data/profiles.json`. Puedes:
-- Editarlos manualmente
-- Exportar/importar desde la UI (próximamente)
-- Crear múltiples perfiles para diferentes usos
+The sample profile includes two pages:
 
-## 📁 Estructura del Proyecto
+**Page 1 — Multimedia**
+- Play/Pause, Next, Previous, Mute, Screenshot
+- Output volume fader
+- Volume +/-, Fullscreen
+
+**Mic & OBS**
+- Mic mute, Mic volume -/+
+- Stream and Record toggles
+- Previous/Next scene, Studio mode, Replay buffer, Virtual camera
+- Microphone volume fader
+
+Profiles are stored in `packages/server/data/profiles.json` (git-ignored). Use the profile manager or export/import JSON to back them up.
+
+## Configuration
+
+### Server environment variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `PORT` | `3849` | Backend HTTP/WebSocket port |
+| `HOST` | `0.0.0.0` | Bind address |
+| `INSTANCE_NAME` | `stream-deck-<hostname>` | Name shown in discovery |
+| `INSTANCE_ID` | auto | Unique instance id |
+| `DATA_DIR` | `./data` | Directory for profiles |
+
+### Client URLs
+
+| URL | Behavior |
+|---|---|
+| `/` | Auto-connect to the serving host |
+| `/?server=ws://host:3849/ws` | Connect to a specific server |
+| `/?browse=1` | Always show the server picker |
+
+### OBS
+
+Enable the WebSocket server in OBS: **Tools → WebSocket Server Settings** (default port `4455`). Then use the **OBS** button in the deck toolbar to connect and inspect scenes/inputs.
+
+## Project Structure
 
 ```
 stream-deck/
 ├── packages/
-│   ├── shared/          # Tipos y constantes compartidas
+│   ├── shared/                 # Shared protocol and domain types
+│   │   └── src/protocol.ts
+│   ├── server/                 # Fastify + WebSocket backend
 │   │   └── src/
-│   │       ├── protocol.ts    # Tipos del protocolo WebSocket
-│   │       └── index.ts
-│   │
-│   ├── server/          # Backend Node.js + Fastify
-│   │   ├── src/
-│   │   │   ├── index.ts         # Entry point
-│   │   │   ├── config.ts        # Configuración
-│   │   │   ├── websocket.ts     # Gestión de conexiones WebSocket
-│   │   │   ├── handler.ts       # Manejador de mensajes
-│   │   │   ├── actions.ts       # Motor de acciones
-│   │   │   ├── discovery.ts     # Servicio mDNS
-│   │   │   └── profiles.ts      # Gestión de perfiles
-│   │   └── data/                # Datos persistentes
-│   │
-│   └── client/          # Frontend React PWA
-│       ├── src/
-│       │   ├── App.tsx          # Componente principal
-│       │   ├── main.tsx         # Entry point
-│       │   ├── components/      # Componentes UI
-│       │   │   ├── ControlButton.tsx
-│       │   │   ├── ControlSlider.tsx
-│       │   │   ├── LayoutGrid.tsx
-│       │   │   ├── PageIndicator.tsx
-│       │   │   └── ServerBrowser.tsx
-│       │   ├── hooks/
-│       │   │   └── useWebSocket.ts
-│       │   └── stores/
-│       │       └── stores.ts
-│       └── public/
-│           ├── favicon.svg
-│           └── manifest.json
-│
-├── package.json         # Monorepo root
-├── turbo.json           # Turborepo config
-└── README.md
+│   │       ├── index.ts        # Entry point and HTTP API
+│   │       ├── websocket.ts    # Connection manager
+│   │       ├── handler.ts      # Message handling and key state
+│   │       ├── actions.ts      # Action engine
+│   │       ├── discovery.ts    # mDNS advertise + browse
+│   │       ├── profiles.ts     # Profile persistence
+│   │       └── connectors/
+│   │           ├── audio.ts    # Linux/macOS microphone control
+│   │           ├── windows.ts  # Windows Core Audio + SendKeys
+│   │           └── obs.ts      # OBS WebSocket connector
+│   └── client/                 # React PWA
+│       └── src/
+│           ├── components/     # Deck, keys, sliders, modals
+│           ├── components/editor/
+│           ├── hooks/useWebSocket.ts
+│           ├── lib/            # Icons, keyboard mapping
+│           └── stores/         # Zustand stores
+├── turbo.json
+└── package.json
 ```
 
-## 🌐 Protocolo WebSocket
+## WebSocket Protocol
 
-### Mensajes Cliente → Servidor
+Client → Server:
 
-```typescript
-// Presionar botón
+```ts
 { type: 'button:press', controlId: string }
 { type: 'button:release', controlId: string }
-
-// Cambiar slider
 { type: 'slider:change', controlId: string, value: number }
-
-// Solicitar estado
-{ type: 'server:info' }
-{ type: 'layout:request' }
+{ type: 'knob:change', controlId: string, value: number }
 { type: 'profile:list' }
 { type: 'profile:load', profileId: string }
+{ type: 'profile:save', profile: Profile }
+{ type: 'profile:delete', profileId: string }
+{ type: 'page:switch', pageIndex: number }
+{ type: 'layout:request' }
+{ type: 'server:info' }
 ```
 
-### Mensajes Servidor → Cliente
+Server → Client:
 
-```typescript
-// Información del servidor
+```ts
 { type: 'server:info', info: ServerInfo }
-
-// Actualización de layout
 { type: 'layout:update', layout: Layout }
-
-// Perfil activo
 { type: 'profile:loaded', profile: Profile }
-
-// Lista de perfiles
 { type: 'profiles:list', profiles: ProfileSummary[] }
-
-// Estado de control
+{ type: 'page:switched', pageIndex: number }
 { type: 'state:update', controlId: string, state: ControlState }
+{ type: 'error', code: string, message: string }
 ```
 
-## 🛠️ Desarrollo
+Keys are momentary by default (lit while pressed). Toggle actions (mic mute, streaming, recording, source mute) keep their state and restore it when a client connects.
 
-### Comandos Útiles
+## HTTP API
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/` | Server health/info |
+| `GET` | `/api/info` | Detailed server info |
+| `GET` | `/api/servers` | Discovered LAN servers |
+| `GET` | `/api/obs/status` | OBS connection status |
+| `POST` | `/api/obs/connect` | Connect to OBS |
+| `POST` | `/api/obs/disconnect` | Disconnect from OBS |
+| `GET` | `/api/obs/scenes` | Available OBS scenes |
+| `GET` | `/api/obs/inputs` | Available OBS inputs |
+
+## Development
 
 ```bash
-# Instalar dependencias
-npm install
-
-# Desarrollo (ambos)
-npm run dev
-
-# Solo servidor
-npm run dev:server
-
-# Solo cliente
-npm run dev:client
-
-# Build
-npm run build
-
-# Limpiar builds
-npm run clean
+npm run dev          # both packages
+npm run dev:server   # backend only (tsx watch)
+npm run dev:client   # frontend only (Vite)
+npm run build        # production build
+npm run clean        # remove build outputs
 ```
 
-### Agregar Nuevas Acciones
+### Adding a new action
 
-Edita `packages/server/src/actions.ts`:
+1. Add the id to `ActionType` in `packages/shared/src/protocol.ts`.
+2. Implement it in `packages/server/src/actions.ts`.
+3. Add it to `actionTypes` in `packages/client/src/components/editor/PropertyEditor.tsx`.
+4. If it has persistent state, return `state`/`keepActive` and handle it in `getInitialState`.
 
-```typescript
-case 'tu.nueva.accion':
-  return await this.executeTuAccion(config);
+See [DEVELOPMENT.md](DEVELOPMENT.md) for more details.
 
-private async executeTuAccion(config: Record<string, unknown>): Promise<ActionResult> {
-  // Tu lógica aquí
-  return { success: true };
-}
-```
+## Troubleshooting
 
-### Agregar Nuevos Controles UI
+### Phone cannot reach the PC
+- Confirm both devices are on the same network and the backend listens on `0.0.0.0:3849`.
+- Allow ports `3849` and `5173` in your firewall.
+- Try the direct deep link with the PC IP.
 
-Edita `packages/client/src/components/LayoutGrid.tsx`:
+### Deck appears small or clipped on iOS
+- The deck measures its container with `ResizeObserver`; this requires a recent iOS.
+- If the PWA shows an old layout, clear the site data or reinstall the PWA (service worker cache).
+- Portrait phones are width-limited; rotate to landscape for larger keys.
 
-```typescript
-case 'tu-nuevo-tipo':
-  return (
-    <TuNuevoControl
-      key={control.id}
-      control={control}
-      onChange={handleTuControlChange}
-    />
-  );
-```
+### Multimedia or shortcuts do nothing (Linux)
+- Install `playerctl` and `xdotool`.
+- `xdotool` only works on X11 sessions.
 
-## 📱 Uso en Dispositivos Móviles
+### Microphone actions fail
+- Linux: install `alsa-utils` and ensure PipeWire/PulseAudio is running (`pactl info`).
+- Windows/macOS use built-in APIs; check the server logs for PowerShell/AppleScript errors.
 
-### Instalación PWA
+### OBS not connecting
+- Enable WebSocket Server in OBS and check host/port/password.
+- The OBS connector is independent from the deck; verify `/api/obs/status`.
 
-**Android (Chrome):**
-1. Abre la URL en Chrome
-2. Toca el menú (⋮)
-3. Selecciona "Añadir a pantalla principal"
+## Security
 
-**iOS (Safari):**
-1. Abre la URL en Safari
-2. Toca el botón Compartir
-3. Selecciona "Añadir a pantalla de inicio"
+⚠️ The server can execute shell commands and control your machine. Run it only on trusted networks and never expose it directly to the internet. Consider adding authentication and TLS before using it beyond a private LAN.
 
-### Conexión en Red Local
+## Roadmap
 
-1. Asegúrate de que el servidor y el móvil estén en la misma red WiFi
-2. Encuentra la IP del servidor:
-   ```bash
-   # Linux
-   ip addr show | grep "inet " | grep -v 127.0.0.1
-   
-   # macOS
-   ifconfig | grep "inet " | grep -v 127.0.0.1
-   
-   # Windows
-   ipconfig
-   ```
-3. Conéctate desde el móvil: `http://[IP]:5173`
+- [x] Virtual deck UI with themes
+- [x] Custom layouts and multi-page profiles
+- [x] Multimedia + microphone controls
+- [x] OBS Studio integration and live feedback
+- [x] Custom shortcuts and macros
+- [x] mDNS discovery and auto-connect
+- [x] Windows/macOS/Linux action support
+- [ ] Authentication and TLS
+- [ ] Import/export from the UI (already JSON-backed)
+- [ ] More action types (HTTPS requests, MIDI, Home Assistant)
 
-## 🔐 Seguridad
-
-⚠️ **Importante**: Este servidor expone control total de tu PC. Solo úsalo en redes confiables.
-
-Próximas mejoras de seguridad:
-- Autenticación con token
-- TLS/SSL
-- Lista blanca de IPs
-- Permisos por acción
-
-## 🗺️ Roadmap
-
-### ✅ Fase 1 - MVP (Completada)
-- [x] Monorepo con Turborepo
-- [x] Servidor Fastify con WebSocket
-- [x] Cliente PWA básico
-- [x] Controles multimedia
-- [x] Atajos de teclado
-- [x] mDNS discovery
-
-### ✅ Fase 2 - UI Personalizable (Completada)
-- [x] Editor visual de layouts con drag & drop
-- [x] Redimensionar y mover controles
-- [x] Personalización de colores e iconos
-- [x] Guardar/cargar perfiles desde UI
-- [x] Gestión de perfiles (crear, eliminar, renombrar)
-
-### ✅ Fase 3 - Control OBS (Completada)
-- [x] Integración con obs-websocket-js
-- [x] Cambio de escenas
-- [x] Control de fuentes (visibilidad)
-- [x] Streaming/recording toggle
-- [x] Mute toggle para fuentes de audio
-- [x] API REST para configuración OBS
-
-### ✅ Fase 4 - Funciones Avanzadas (Completada)
-- [x] Macros de teclado (secuencias con delays)
-- [x] Múltiples páginas de controles
-- [x] Navegación entre páginas
-- [x] Gestión de páginas (crear, eliminar, renombrar)
-
-### ✅ Fase 5 - Pulido (Completada)
-- [x] Tema oscuro/claro
-- [x] Vibración háptica (en desarrollo)
-- [x] Importar/exportar configuraciones
-- [x] Documentación completa
-
-## 🤝 Contribuciones
-
-Contribuciones son bienvenidas. Para cambios grandes, abre un issue primero para discutir la implementación.
-
-## 📄 Licencia
+## License
 
 MIT
-
-## 🐛 Problemas Conocidos y Troubleshooting
-
-### Verificar Instalación de Dependencias
-
-```bash
-# Verificar que todas las dependencias estén instaladas
-./install-deps.sh
-
-# O manualmente
-playerctl --version
-xdotool --version
-amixer --version
-```
-
-### Problemas Comunes
-
-#### 1. Control de volumen no funciona
-**Síntoma**: Los botones de volumen no responden
-**Causa**: Tarjeta de audio incorrecta
-**Solución**:
-```bash
-# Listar tarjetas de audio
-cat /proc/asound/cards
-
-# Probar diferentes tarjetas
-amixer -c 0 get Master  # Tarjeta 0
-amixer -c 1 get Master  # Tarjeta 1
-
-# Si funciona con una tarjeta específica, el código ya tiene fallback automático
-```
-
-#### 2. Control multimedia no funciona
-**Síntoma**: Play/Pause/Next/Previous no responden
-**Causa**: playerctl no instalado o ningún reproductor activo
-**Solución**:
-```bash
-# Instalar playerctl
-sudo pacman -S playerctl  # Arch
-sudo apt install playerctl  # Ubuntu/Debian
-
-# Verificar que hay un reproductor activo
-playerctl status
-
-# El reproductor debe soportar MPRIS (Spotify, VLC, Chrome, Firefox, etc.)
-```
-
-#### 3. Atajos de teclado no funcionan
-**Síntoma**: Los botones de atajos no ejecutan las teclas
-**Causa**: xdotool no instalado
-**Solución**:
-```bash
-# Instalar xdotool
-sudo pacman -S xdotool  # Arch
-sudo apt install xdotool  # Ubuntu/Debian
-
-# Probar manualmente
-xdotool key ctrl+c
-```
-
-#### 4. No puedo conectar desde el móvil
-**Síntoma**: El móvil no puede acceder a la aplicación
-**Causa**: Firewall o puertos bloqueados
-**Solución**:
-```bash
-# Verificar que los servidores estén escuchando en 0.0.0.0
-ss -tlnp | grep -E ':(3849|5173)'
-
-# Si muestra 127.0.0.1 en lugar de 0.0.0.0, editar vite.config.ts:
-# server: { host: '0.0.0.0', port: 5173 }
-
-# Deshabilitar firewall temporalmente para probar
-sudo ufw disable  # Ubuntu
-sudo systemctl stop firewalld  # Fedora/Arch
-```
-
-#### 5. mDNS no descubre el servidor
-**Síntoma**: El móvil no encuentra automáticamente el servidor
-**Causa**: Firewall bloqueando mDNS o no está en la misma red
-**Solución**:
-```bash
-# Verificar que estás en la misma red WiFi
-ping 192.168.1.72  # IP del servidor
-
-# Conectar manualmente usando la IP
-# En el móvil: http://192.168.1.72:5173
-
-# Verificar que mDNS esté activo
-# El servidor debe mostrar: [mDNS] Advertising "stream-deck-..."
-```
-
-### Dependencias por Funcionalidad
-
-| Funcionalidad | Linux | macOS | Windows |
-|--------------|-------|-------|---------|
-| Control multimedia | playerctl | osascript | ⚠️ Limitado |
-| Atajos de teclado | xdotool | osascript | ⚠️ Limitado |
-| Control de volumen | amixer | osascript | ⚠️ Limitado |
-| Lanzador de apps | ✅ | ✅ | ⚠️ Limitado |
-| Comandos shell | ✅ | ✅ | ⚠️ Limitado |
-| Control OBS | ✅ | ✅ | ✅ |
-
-**Leyenda**: ✅ Funcional | ⚠️ Soporte parcial | ❌ No disponible
-
-## 📞 Soporte
-
-Para reportar problemas o solicitar funcionalidades, abre un issue en el repositorio.
