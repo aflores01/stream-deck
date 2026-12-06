@@ -69,6 +69,17 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Actualizado
+- **Dependencias actualizadas a sus últimas versiones**
+  - Vite 8, `@vitejs/plugin-react` 6, `vite-plugin-pwa` 2
+  - Tailwind CSS 4 (`@tailwindcss/postcss`, config legacy vía `@config`)
+  - TypeScript 7 (con `rootDir` ajustado)
+  - `@fastify/cors` 11, `@types/node` 26, `uuid` 14
+  - Turbo 2.11.14
+- **0 vulnerabilidades** en `npm audit`
+  - Overrides para `glob@14.0.6` y `minimatch@11.0.8` en la cadena de `workbox-build`
+  - Eliminado el `serialize-javascript` vulnerable (high) al subir a `vite-plugin-pwa` 2
+
 ### Añadido
 - **Controles de micrófono**
   - Mute, subir/bajar y establecer volumen del micrófono del sistema

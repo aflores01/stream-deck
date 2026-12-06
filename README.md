@@ -56,8 +56,8 @@ Windows and macOS support uses built-in PowerShell/AppleScript (no extra install
 
 **Frontend**
 - React 19 + TypeScript
-- Vite 6 + `vite-plugin-pwa`
-- TailwindCSS
+- Vite 8 + `vite-plugin-pwa` 2
+- TailwindCSS 4
 - Zustand
 - `@dnd-kit` for drag & drop
 
@@ -73,7 +73,7 @@ Windows and macOS support uses built-in PowerShell/AppleScript (no extra install
 
 ## Requirements
 
-- **Node.js 18+** and npm
+- **Node.js 20.19+** (Node 22+ recommended) and npm
 - A modern browser (Chrome, Firefox, Safari, Edge, Brave)
 
 ### Linux extra packages
